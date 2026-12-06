@@ -96,7 +96,8 @@ def main_nav(site, root, current):
 def project_cards(site):
     cards = []
     for p in site["projects"]:
-        badges = "".join('<span class="badge">{}</span>'.format(esc(b)) for b in p["badges"])
+        badges = '<div class="badges">{}</div>'.format(
+            "".join('<span class="badge">{}</span>'.format(esc(b)) for b in p["badges"]))
         cards.append(
             '      <a class="project" href="{slug}/index.html">\n        {badges}\n        <h3>{name}</h3>\n'
             '        <p>{summary}</p>\n        <span class="more">Learn more</span>\n      </a>'.format(
