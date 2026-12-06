@@ -43,9 +43,9 @@ LAYOUT = """<!doctype html>
   <div class="wrap">
     <p class="company">{name}</p>
     <p>{address}</p>
-    <p>{register}</p>
-    <p>{managing}</p>
     <p>{ico}: 55611541 · {dic}: 2122061480 · {icdph}: SK2122061480 · {duns}: 983942274</p>
+    <p>{managing}</p>
+    <p>{register}</p>
   </div>
 </footer>
 </body>
