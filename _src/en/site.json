@@ -20,10 +20,10 @@
     {
       "slug": "shopping-list",
       "name": "MiBeN Shopping List",
-      "summary": "A shopping list app for Android. It also works offline and can share lists with friends.",
-      "badges": ["Android"],
+      "summary": "A shopping list app for Android and iPhone. It also works offline and can share lists with friends.",
+      "badges": ["Android", "iPhone"],
       "pages": [
-        { "key": "index", "label": "Overview", "title": "MiBeN Shopping List", "description": "MiBeN Shopping List is a shopping list app for Android by MiBeN s. r. o." },
+        { "key": "index", "label": "Overview", "title": "MiBeN Shopping List", "description": "MiBeN Shopping List is a shopping list app for Android and iPhone by MiBeN s. r. o." },
         { "key": "privacy", "label": "Privacy policy", "title": "Privacy policy – MiBeN Shopping List", "description": "Privacy policy of the MiBeN Shopping List app: what we store, why, for how long and how to delete it." },
         { "key": "terms", "label": "Limits", "title": "Limits and fair use – MiBeN Shopping List", "description": "Limits of the MiBeN Shopping List app (lists, items, categories, shops, friends) and the fair use of the sync service." },
         { "key": "delete-account", "label": "Delete account", "title": "Delete your account – MiBeN Shopping List", "description": "How to delete your MiBeN Shopping List account and what happens to your data." },
