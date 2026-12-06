@@ -20,7 +20,7 @@
     {
       "slug": "shopping-list",
       "name": "MiBeN Shopping List",
-      "summary": "A shopping list app for iPhone and Android. It also works offline and can share lists with friends.",
+      "summary": "A shopping list app for iPhone and Android. Keep several lists with products from a built-in catalog or your own, grouped by category and shop, with units, prices and notes. It works offline and without an account; sign in only if you want to sync your lists between devices and share them with friends. No advertising and no tracking.",
       "badges": ["iPhone", "Android"],
       "pages": [
         { "key": "index", "label": "Overview", "title": "MiBeN Shopping List", "description": "MiBeN Shopping List is a shopping list app for iPhone and Android by MiBeN s. r. o." },
