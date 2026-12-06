@@ -1,0 +1,38 @@
+{
+  "html_lang": "en",
+  "support_email": "miben.support@gmail.com",
+  "company": {
+    "title": "MiBeN s. r. o. – mobile apps and back-end services",
+    "description": "MiBeN s. r. o. is a small software company from Žilina, Slovakia. We build mobile apps and back-end services."
+  },
+  "nav": { "home": "Home", "projects": "Projects", "contact": "Contact" },
+  "footer": {
+    "name": "MiBeN s. r. o.",
+    "address": "Kvačalova 1167/31, 010 04 Žilina, Slovakia",
+    "ico": "Company ID (IČO)",
+    "dic": "Tax ID (DIČ)",
+    "icdph": "VAT ID (IČ DPH)",
+    "duns": "D-U-N-S®"
+  },
+  "projects": [
+    {
+      "slug": "shopping-list",
+      "name": "MiBeN Shopping List",
+      "summary": "A shopping list app for Android. It also works offline and can share lists with friends.",
+      "badges": ["Android"],
+      "pages": [
+        { "key": "index", "label": "Overview", "title": "MiBeN Shopping List", "description": "MiBeN Shopping List is a shopping list app for Android by MiBeN s. r. o." },
+        { "key": "privacy", "label": "Privacy policy", "title": "Privacy policy – MiBeN Shopping List", "description": "Privacy policy of the MiBeN Shopping List app: what we store, why, for how long and how to delete it." },
+        { "key": "terms", "label": "Limits", "title": "Limits and fair use – MiBeN Shopping List", "description": "Limits of the MiBeN Shopping List app (lists, items, categories, shops, friends) and the fair use of the sync service." },
+        { "key": "delete-account", "label": "Delete account", "title": "Delete your account – MiBeN Shopping List", "description": "How to delete your MiBeN Shopping List account and what happens to your data." },
+        { "key": "open-data", "label": "Open data", "title": "Open data – MiBeN Shopping List", "description": "Open Food Facts attribution and the category table of MiBeN Shopping List, released under ODbL." }
+      ]
+    }
+  ],
+  "legacy_redirects": {
+    "privacy.html": "shopping-list/privacy.html",
+    "terms.html": "shopping-list/terms.html",
+    "delete-account.html": "shopping-list/delete-account.html",
+    "open-data.html": "shopping-list/open-data.html"
+  }
+}

@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Generates the static site from _src/<lang>/ (ui.json plus one HTML fragment per page).
+"""Generates the static site of MiBeN s. r. o. from _src/en/ (site.json plus one HTML fragment per page).
 
-English is written to the site root, every other language to <lang>/. Run: python build.py
-Pages: index.html, privacy.html, delete-account.html, terms.html, open-data.html in every language.
+Structure of the output:
+  index.html                    the company page (about, projects, contact)
+  <project>/<page>.html         the pages of one project (site.json: "projects"); one folder per project
+  <old>.html                    small redirect pages for the addresses that existed before the projects got their own folders
+A new project is a new entry in site.json and a folder _src/en/<slug>/ with one fragment per page; nothing else changes.
+
+Placeholders in the fragments: {{support_email}}, {{root}} (relative path to the site root, for links to /data and similar),
+{{projects}} (the project cards of the company page). English only; the other languages are in git history. Run: python build.py
 """
+import html
 import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).parent
+SRC = ROOT / "_src" / "en"
 BASE = "https://miben.sk/"
-LANGS = ["en"]  # order of the switcher; English is the source and x-default. Only English is published (de, fr, es, ru are in git history)
-PAGES = [("index", "index.html", "home"), ("privacy", "privacy.html", "privacy"), ("delete-account", "delete-account.html", "delete"), ("terms", "terms.html", "terms"), ("open-data", "open-data.html", "opendata")]
 
 LAYOUT = """<!doctype html>
 <html lang="{html_lang}">
@@ -20,80 +26,124 @@ LAYOUT = """<!doctype html>
 <title>{title}</title>
 <meta name="description" content="{description}">
 <link rel="canonical" href="{canonical}">
-{alternates}
-<link rel="stylesheet" href="{up}style.css">
+<link rel="stylesheet" href="{root}style.css">
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <a class="brand" href="index.html">MiBeN</a>
-    <nav>
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="{root}index.html">MiBeN</a>
+    <nav aria-label="Main">
 {nav}
     </nav>
   </div>
-{langs_block}</header>
-<main class="wrap">
-{notice}{body}</main>
-<footer>
+</header>
+{subnav}<main class="wrap">
+{body}</main>
+<footer class="site">
   <div class="wrap">
+    <p class="company">{name}</p>
     <p>{address}</p>
-    <p>{ico}: 55611541</p>
-    <p>{dic}: 2122061480</p>
-    <p>{icdph}: SK2122061480</p>
-    <p>{duns}: 983942274</p>
+    <p>{ico}: 55611541 · {dic}: 2122061480 · {icdph}: SK2122061480 · {duns}: 983942274</p>
   </div>
 </footer>
 </body>
 </html>
 """
 
+SUBNAV = """<div class="subnav">
+  <div class="wrap bar">
+    <a class="project-name" href="index.html">{name}</a>
+    <nav aria-label="{name}">
+{links}
+    </nav>
+  </div>
+</div>
+"""
 
-def out_dir(lang):
-    return ROOT if lang == "en" else ROOT / lang
+REDIRECT = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>This page has moved</title>
+<link rel="canonical" href="{target}">
+<meta http-equiv="refresh" content="0; url={relative}">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<p>This page has moved to <a href="{relative}">{target}</a>.</p>
+</body>
+</html>
+"""
 
 
-def rel(cur, target, filename):
-    """Relative link from a page of language `cur` to `filename` of language `target`."""
-    up = "" if cur == "en" else "../"
-    return up + ("" if target == "en" else target + "/") + filename
+def esc(text):
+    return html.escape(text, quote=True)
+
+
+def fill(fragment, root, site, projects_html=""):
+    return (fragment.replace("{{support_email}}", esc(site["support_email"]))
+            .replace("{{root}}", root).replace("{{projects}}", projects_html))
+
+
+def main_nav(site, root, current):
+    items = [("home", root + "index.html"), ("projects", root + "index.html#projects"), ("contact", root + "index.html#contact")]
+    return "\n".join('      <a href="{}"{}>{}</a>'.format(href, ' aria-current="page"' if key == current else "", esc(site["nav"][key]))
+                     for key, href in items)
+
+
+def project_cards(site):
+    cards = []
+    for p in site["projects"]:
+        badges = "".join('<span class="badge">{}</span>'.format(esc(b)) for b in p["badges"])
+        cards.append(
+            '      <a class="project" href="{slug}/index.html">\n        {badges}\n        <h3>{name}</h3>\n'
+            '        <p>{summary}</p>\n        <span class="more">Learn more</span>\n      </a>'.format(
+                slug=p["slug"], badges=badges, name=esc(p["name"]), summary=esc(p["summary"])))
+    return "\n".join(cards)
+
+
+def render(site, *, root, title, description, canonical, body, nav_current, subnav=""):
+    f = site["footer"]
+    return LAYOUT.format(
+        html_lang=site["html_lang"], title=esc(title), description=esc(description), canonical=canonical, root=root,
+        nav=main_nav(site, root, nav_current), subnav=subnav, body=body, name=esc(f["name"]), address=esc(f["address"]),
+        ico=esc(f["ico"]), dic=esc(f["dic"]), icdph=esc(f["icdph"]), duns=esc(f["duns"]))
+
+
+def write(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8", newline="\n")
 
 
 def main():
-    ui = {l: json.loads((ROOT / "_src" / l / "ui.json").read_text(encoding="utf-8")) for l in LANGS}
-    for lang in LANGS:
-        d = out_dir(lang)
-        d.mkdir(exist_ok=True)
-        u = ui[lang]
-        for key, filename, navkey in PAGES:
-            body = (ROOT / "_src" / lang / f"{key}.html").read_text(encoding="utf-8")
-            nav = "\n".join(
-                '      <a href="{}"{}>{}</a>'.format(f, ' aria-current="page"' if k == key else "", u["nav"][n])
-                for k, f, n in PAGES)
-            langs = "\n".join(
-                '    <a href="{}" hreflang="{}" lang="{}"{}>{}</a>'.format(
-                    rel(lang, t, filename), ui[t]["html_lang"], ui[t]["html_lang"],
-                    ' aria-current="true"' if t == lang else "", ui[t]["name"])
-                for t in LANGS)
-            alternates = "\n".join(
-                '<link rel="alternate" hreflang="{}" href="{}">'.format(
-                    ui[t]["html_lang"], BASE + ("" if t == "en" else t + "/") + filename) for t in LANGS)
-            alternates += '\n<link rel="alternate" hreflang="x-default" href="{}">'.format(BASE + filename)
-            # With a single language there is nothing to switch to and no alternates to announce.
-            langs_block = '  <div class="wrap langs">\n{}\n  </div>\n'.format(langs) if len(LANGS) > 1 else ""
-            if len(LANGS) == 1:
-                alternates = ""
-            notice = ""
-            if lang != "en":
-                notice = '  <p class="notice">{} <a href="{}" hreflang="en" lang="en">{}</a></p>\n'.format(
-                    u["notice"], rel(lang, "en", filename), u["english_link"])
-            html = LAYOUT.format(
-                html_lang=u["html_lang"], title=u["pages"][key]["title"], description=u["pages"][key]["description"],
-                canonical=BASE + ("" if lang == "en" else lang + "/") + filename, alternates=alternates,
-                up="" if lang == "en" else "../", nav=nav, langs_block=langs_block, notice=notice, body=body,
-                address=u["footer"]["address"], ico=u["footer"]["ico"], dic=u["footer"]["dic"],
-                icdph=u["footer"]["icdph"], duns=u["footer"]["duns"])
-            (d / filename).write_text(html, encoding="utf-8", newline="\n")
-    print("built", len(LANGS), "languages")
+    site = json.loads((SRC / "site.json").read_text(encoding="utf-8"))
+    count = 0
+
+    company = (SRC / "index.html").read_text(encoding="utf-8")
+    write(ROOT / "index.html", render(
+        site, root="", title=site["company"]["title"], description=site["company"]["description"], canonical=BASE,
+        body=fill(company, "", site, project_cards(site)), nav_current="home"))
+    count += 1
+
+    for project in site["projects"]:
+        slug = project["slug"]
+        for page in project["pages"]:
+            filename = page["key"] + ".html"
+            links = "\n".join(
+                '      <a href="{}.html"{}>{}</a>'.format(q["key"], ' aria-current="page"' if q["key"] == page["key"] else "", esc(q["label"]))
+                for q in project["pages"])
+            body = fill((SRC / slug / filename).read_text(encoding="utf-8"), "../", site)
+            write(ROOT / slug / filename, render(
+                site, root="../", title=page["title"], description=page["description"],
+                canonical="{}{}/{}".format(BASE, slug, filename), body=body, nav_current="projects",
+                subnav=SUBNAV.format(name=esc(project["name"]), links=links)))
+            count += 1
+
+    for old, new in site["legacy_redirects"].items():
+        write(ROOT / old, REDIRECT.format(target=BASE + new, relative=new))
+        count += 1
+
+    print("built", count, "pages")
 
 
 if __name__ == "__main__":
