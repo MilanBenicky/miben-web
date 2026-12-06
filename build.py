@@ -10,6 +10,7 @@ A new project is a new entry in site.json and a folder _src/en/<slug>/ with one 
 Placeholders in the fragments: {{support_email}}, {{root}} (relative path to the site root, for links to /data and similar),
 {{projects}} (the project cards of the company page). English only; the other languages are in git history. Run: python build.py
 """
+import hashlib
 import html
 import json
 import pathlib
@@ -26,7 +27,7 @@ LAYOUT = """<!doctype html>
 <title>{title}</title>
 <meta name="description" content="{description}">
 <link rel="canonical" href="{canonical}">
-<link rel="stylesheet" href="{root}style.css">
+<link rel="stylesheet" href="{root}style.css?v={cssv}">
 </head>
 <body>
 <header class="site">
@@ -107,8 +108,9 @@ def project_cards(site):
 
 def render(site, *, root, title, description, canonical, body, nav_current, subnav=""):
     f = site["footer"]
+    css = (pathlib.Path(__file__).parent / "style.css").read_bytes()
     return LAYOUT.format(
-        html_lang=site["html_lang"], title=esc(title), description=esc(description), canonical=canonical, root=root,
+        cssv=hashlib.md5(css).hexdigest()[:8], html_lang=site["html_lang"], title=esc(title), description=esc(description), canonical=canonical, root=root,
         nav=main_nav(site, root, nav_current), subnav=subnav, body=body, name=esc(f["name"]), address=esc(f["address"]),
         register=esc(f["register"]), managing=esc(f["managing"]),
         ico=esc(f["ico"]), dic=esc(f["dic"]), icdph=esc(f["icdph"]), duns=esc(f["duns"]))
