@@ -8,7 +8,7 @@ import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).parent
-BASE = "https://milanbenicky.github.io/miben-web/"
+BASE = "https://miben.sk/"
 LANGS = ["en"]  # order of the switcher; English is the source and x-default. Only English is published (de, fr, es, ru are in git history)
 PAGES = [("index", "index.html", "home"), ("privacy", "privacy.html", "privacy"), ("delete-account", "delete-account.html", "delete"), ("terms", "terms.html", "terms"), ("open-data", "open-data.html", "opendata")]
 
