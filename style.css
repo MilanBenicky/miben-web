@@ -87,3 +87,5 @@ th { color: var(--muted); font-weight: 600; }
 }
 
 .status { display: inline-block; margin: 0 0 8px; color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+
+#about p, #contact p { margin-left: 16px; }
