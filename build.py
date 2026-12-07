@@ -45,8 +45,6 @@ LAYOUT = """<!doctype html>
     <p class="company">{name}</p>
     <p>{address}</p>
     <p>{ico}: 55611541 · {dic}: 2122061480 · {icdph}: SK2122061480 · {duns}: 983942274</p>
-    <p>{managing}</p>
-    <p>{phone}</p>
     <p>{register}</p>
   </div>
 </footer>
@@ -113,7 +111,7 @@ def render(site, *, root, title, description, canonical, body, nav_current, subn
     return LAYOUT.format(
         cssv=hashlib.md5(css).hexdigest()[:8], html_lang=site["html_lang"], title=esc(title), description=esc(description), canonical=canonical, root=root,
         nav=main_nav(site, root, nav_current), subnav=subnav, body=body, name=esc(f["name"]), address=esc(f["address"]),
-        register=esc(f["register"]), managing=esc(f["managing"]), phone='{} <a href="tel:+421902296577">+421 902 296 577</a>'.format(esc(f["phone"])),
+        register=esc(f["register"]),
         ico=esc(f["ico"]), dic=esc(f["dic"]), icdph=esc(f["icdph"]), duns=esc(f["duns"]))
 
 
