@@ -100,9 +100,9 @@ def project_cards(site):
         badges = '<div class="badges">{}</div>'.format(
             "".join('<span class="badge">{}</span>'.format(esc(b)) for b in p["badges"]))
         cards.append(
-            '      <a class="project" href="{slug}/index.html">\n        {badges}\n        <h3>{name}</h3>\n'
+            '      <a class="project" href="{slug}/index.html">\n        {badges}\n        <h3>{name}</h3>\n        {status}\n'
             '        <p>{summary}</p>\n        <span class="more">Learn more</span>\n      </a>'.format(
-                slug=p["slug"], badges=badges, name=esc(p["name"]), summary=esc(p["summary"])))
+                slug=p["slug"], badges=badges, name=esc(p["name"]), status=('<span class="status">{}</span>'.format(esc(p["status"])) if p.get("status") else ""), summary=esc(p["summary"])))
     return "\n".join(cards)
 
 

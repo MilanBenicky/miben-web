@@ -85,3 +85,5 @@ th { color: var(--muted); font-weight: 600; }
   .hero h1 { font-size: 2rem; }
   nav a { margin-left: 14px; }
 }
+
+.status { display: inline-block; margin: 0 0 8px; color: var(--accent); font-size: 0.85rem; font-weight: 600; }
